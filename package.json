@@ -1,0 +1,23 @@
+{
+  "name": "adt-ingest-bot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.2.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@medplum/core": "^5.2.19",
+    "@medplum/fhirtypes": "^5.2.19"
+  },
+  "devDependencies": {
+    "@medplum/definitions": "^5.2.19",
+    "@medplum/mock": "^5.2.19",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
