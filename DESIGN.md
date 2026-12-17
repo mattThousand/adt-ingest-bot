@@ -95,11 +95,18 @@ If a partner needed a SMART on FHIR app launch, the access setup around the data
 
 Code takes days; partner time and data take weeks. So onboarding-related requests go out to partners first.
 
-| When | Me | Second engineer |
-| --- | --- | --- |
-| Weeks 1-3 | Send partners 1 and 2 the request list (EHR product, interface spec, sample messages, identifier schemes, connection details, a contact), day one. Receiver and queue. An invented second partner, to prove overrides | Sender simulator (no retries, endless retries, duplicates, out of order). Onboarding scripts and tests |
-| Weeks 2-10 | Partner 1, live about week 8 | Partner 2, led end to end, live about week 10 |
-| Weeks 6-23 | Partners 3 to 6, staggered three weeks apart, leads alternating | |
+Five milestones, in order. Each has a check that says it is done.
+
+| # | Milestone | When | Me | Second engineer | Done when |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Requests out | Day 1 | Send partners 1 and 2 the request list (EHR product, interface spec, sample messages, identifier schemes, connection details, a contact) | | Both partners have confirmed a contact and a date for samples |
+| 2 | Foundation | Weeks 1-3 | Receiver, queue, dead-letter queue and alerts. An invented second product, to prove overrides | Sender simulator (no retries, endless retries, duplicates, out of order). Onboarding scripts and tests | The simulator's four behaviours pass end to end against a real Medplum project |
+| 3 | Partner 1 live | About week 8 | Lead | Review, and learn the path | The partner's real past messages pass parse and map with no unexplained failure, then a week of live traffic with none |
+| 4 | Partner 2 live | About week 10 | Review | Lead, end to end, from the scripts | The same check as milestone 3, with no step that needed me |
+| 5 | Partners 3 to 6 live | Weeks 6-23 | Lead two | Lead two | Each passes the same check. Starts are three weeks apart; weeks 24-26 are slack |
+
+Milestone 2 comes before any go-live. Milestones 3 and 4 overlap on purpose, and milestone 5
+starts before they finish, because the waiting is on partners and not on us.
 
 **Top risks, and how each surfaces early**
 
