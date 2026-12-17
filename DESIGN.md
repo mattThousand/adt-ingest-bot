@@ -126,8 +126,8 @@ starts before they finish, because the waiting is on partners and not on us.
 - **Why.** After a half-finished run, a retry completes the work; a message list cannot answer
   "was it processed?" with yes or no. Nothing extra to store.
 - **Consequences.** PV1-19 and the policy number become required. Identity is only as good as
-  the partner's identifiers. Updates replace the resource. Ordering needs its own rule: an
-  older message never overwrites a newer one, by MSH-7, which trusts the sender's clock.
+  the partner's identifiers. Ordering needs its own rule: an older message never overwrites a
+  newer one, by MSH-7, which trusts the sender's clock.
 
 ## 6. Disagreement: store raw and map later, or map on ingest
 
