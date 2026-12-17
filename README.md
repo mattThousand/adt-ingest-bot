@@ -107,7 +107,9 @@ and no server error text, since an OperationOutcome can quote a resource.
 - A01 and A08 carry the full patient and visit, so replace is correct for the mapped fields.
 - Deviations from the v2-to-FHIR guide:
   - `Coverage.identifier` comes from IN1-36 (policy number), not IN1-2 (plan id), which many
-    members share.
+    members share. The guide's
+    [IN1 to Coverage map](https://build.fhir.org/ig/HL7/v2-to-fhir/ConceptMap-segment-in1-to-coverage.html)
+    maps IN1-2 to the identifier and leaves IN1-36 unmapped.
   - Location and attending clinician are a display and a logical reference, not Location and
     Practitioner resources.
   - Identifier systems come from partner settings, not CX.4, which in the samples is a bare
