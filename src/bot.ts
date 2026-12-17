@@ -96,11 +96,7 @@ export async function handler(medplum: MedplumClient, event: BotEvent<string | H
       log({ event: 'adt.failed', messageId, outcome: 'error' });
     }
 
-    const normalised = text.trim().replace(/\r\n|\n/g, '\r');
-    if (normalised.startsWith('MSH|')) {
-      return failure(Hl7Message.parse(normalised));
-    }
-    throw error;
+    return failure(Hl7Message.parse(text.trim().replace(/\r\n|\n/g, '\r')));
   }
 }
 
