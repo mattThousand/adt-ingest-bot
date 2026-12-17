@@ -109,6 +109,10 @@ Five milestones, in order. Each has a check that says it is done.
 Milestone 2 comes before any go-live. Milestones 3 and 4 overlap on purpose, and milestone 5
 starts before they finish, because the waiting is on partners and not on us.
 
+The onboarding scripts are commands that create a partner's `Organization` from a reviewed
+settings file, validate it with the Bot's own check, and replay the partner's sample messages
+through parse and map. They make onboarding repeatable by either engineer.
+
 **Top risks, and how each surfaces early**
 
 1. **Partner responsiveness.** Request list at kickoff, open items tracked weekly, onboardings
