@@ -124,7 +124,10 @@ through parse and map. They make onboarding repeatable by either engineer.
 
 ## 5. Decision record: no processed message list; a retry writes only the records that weren't written on the first pass
 
-- **Context.** Some senders resend when they see no ACK, or an `AE`. A run can fail between writes, and per
+- **Question.** When a message arrives more than once, how do we avoid duplicate records and
+  still complete a first attempt that failed partway?
+- **Context.** Some senders resend when they see no ACK, or an `AE`, and the queue in section 1
+  redelivers after a failure. A run can fail between writes, and per
   [the docs](https://www.medplum.com/docs/fhir-datastore/fhir-batch-requests#batches-vs-transactions)
   hosted Medplum applies transaction bundles without rollback (so even inside a transaction,
   a failure could leave the Patient saved without its Encounter. That message is then
