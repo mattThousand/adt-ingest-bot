@@ -76,7 +76,7 @@ What follows from it:
   as applying them without rollback. Resending the message completes the write, and there is
   a test for that.
 - **More than one match.** If an identifier ever matched two resources, the conditional
-  update is refused (`multiple-matches`) and the run fails. It is not resolved by picking one.
+  update is refused (`multiple-matches`) and the reply is `AE`. It is not resolved by picking one.
   The lookup itself returns one of the two, so a message that is a `duplicate` or `stale`
   against that one is skipped without reaching the update.
 
@@ -87,13 +87,14 @@ What follows from it:
 | Processed, including `duplicate` and `stale` | ACK, MSA-1 `AA` |
 | Unsupported type or event, missing PID-3, PV1-19 or IN1-36, patient class not I/O/E, unknown sender | ACK, MSA-1 `AR`, with an `ERR` segment (table 0357 code in ERR-3) |
 | Input that does not start with `MSH` | Throws `MessageError`; there is no header to reply to |
-| Server error, or incomplete partner settings | Throws, so the run fails and the sender can resend |
+| Server error, or incomplete partner settings | ACK, MSA-1 `AE`, with an `ERR` segment (code 207). The cause is logged, not sent. The sender can resend |
 
 ### Logging
 
 One JSON line per message: event (`adt.processed`, `adt.rejected`, `adt.failed`), MSH-10, an
 outcome from a fixed list, and the ids of the resources touched. No field from PID, PV1 or IN1,
-and no server error text, since an OperationOutcome can quote a resource.
+and no server error text, since an OperationOutcome can quote a resource. A configuration
+failure also logs which partner setting is missing.
 
 ## Assumptions
 

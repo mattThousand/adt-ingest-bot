@@ -1,6 +1,6 @@
 import { Hl7Message, type BotEvent } from '@medplum/core';
 import { MockClient } from '@medplum/mock';
-import { ConfigurationError, MessageError } from './errors';
+import { MessageError } from './errors';
 import { handler } from './bot';
 import { SETTINGS_EXTENSION_URL } from './partner';
 import { loadFixture, seedDemoPartner, withField } from './testing';
@@ -40,7 +40,7 @@ async function totalRecords(medplum: MockClient): Promise<number> {
  * Read MSA-1 from an acknowledgement.
  *
  * @param ack - The ACK returned by the handler.
- * @returns `AA` or `AR`.
+ * @returns `AA`, `AR` or `AE`.
  */
 const verdict = (ack: Hl7Message) => ack.getSegment('MSA')?.getField(1)?.toString();
 
@@ -128,12 +128,16 @@ describe('logging', () => {
     }
   });
 
-  test('a failure on our side is logged without the error text, then rethrown', async () => {
+  test('a failure on our side replies AE, with the error text in neither the reply nor the log', async () => {
     vi.spyOn(medplum, 'upsertResource').mockRejectedValue(new Error('server said: Sampleton record locked'));
 
-    await expect(handler(medplum, eventFor(a01))).rejects.toThrow('record locked');
+    const ack = await handler(medplum, eventFor(a01));
 
+    expect(verdict(ack)).toBe('AE');
+    expect(ack.getSegment('ERR')?.getField(3)?.toString()).toBe('207');
+    expect(ack.toString()).not.toContain('Sampleton');
     expect(logged).toHaveLength(1);
+    expect(logged[0]).not.toContain('Sampleton');
     expect(JSON.parse(logged[0])).toEqual({ event: 'adt.failed', messageId: 'FSH-DEMO-MSG-0001', outcome: 'error' });
   });
 });
@@ -161,15 +165,16 @@ describe('partner settings come from the database', () => {
     expect(encounter?.period?.start).toBe('2026-11-10T09:00:00-05:00');
   });
 
-  test('broken partner settings fail the run, save nothing, and say what is wrong', async () => {
+  test('broken partner settings reply AE, save nothing, and log what is wrong', async () => {
     const organization = await demoPartner();
     const settings = organization.extension!.find((e) => e.url === SETTINGS_EXTENSION_URL)!;
     settings.extension = settings.extension!.filter((e) => e.url !== 'visitIdSystem');
     await medplum.updateResource(organization);
 
-    const run = handler(medplum, eventFor(a01));
-    await expect(run).rejects.toThrow(ConfigurationError);
-    await expect(run).rejects.toThrow('Partner settings for DEMOEHR:DEMOCLINIC are missing: visitIdSystem');
+    const ack = await handler(medplum, eventFor(a01));
+
+    expect(verdict(ack)).toBe('AE');
+    expect(ack.toString()).not.toContain('visitIdSystem');
     expect(await totalRecords(medplum)).toBe(0);
 
     expect(logged).toHaveLength(1);
@@ -177,6 +182,7 @@ describe('partner settings come from the database', () => {
       event: 'adt.failed',
       messageId: 'FSH-DEMO-MSG-0001',
       outcome: 'configuration_error',
+      detail: 'Partner settings for DEMOEHR:DEMOCLINIC are missing: visitIdSystem',
     });
   });
 });

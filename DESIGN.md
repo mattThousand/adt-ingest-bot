@@ -19,7 +19,8 @@ message is stored, with retries. As far as I can tell from
 ordering and no dead-letter store, so I chose a queue:
 
 - **Retries and dead-lettering** live in the queue; the Bot's writes are repeatable, so
-  redelivery is safe. After N failures a message goes to a DLQ and the feed continues.
+  redelivery is safe. The worker counts an `AE` reply, or a run that throws, as a failure.
+  After N failures a message goes to a DLQ and the feed continues.
 - **Alerting:** we alert when a message is dead-lettered, and when more than 5% of one
   partner's messages in an hour are rejected. Rejections complete normally, so they never
   reach the DLQ; the 5% is a starting point, tuned per partner.
@@ -123,7 +124,7 @@ through parse and map. They make onboarding repeatable by either engineer.
 
 ## 5. Decision record: no processed message list; a retry writes only the records that weren't written on the first pass
 
-- **Context.** Some senders resend when they see no ACK. A run can fail between writes, and per
+- **Context.** Some senders resend when they see no ACK, or an `AE`. A run can fail between writes, and per
   [the docs](https://www.medplum.com/docs/fhir-datastore/fhir-batch-requests#batches-vs-transactions)
   hosted Medplum applies transaction bundles without rollback (so even inside a transaction,
   a failure could leave the Patient saved without its Encounter. That message is then
