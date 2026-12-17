@@ -41,7 +41,9 @@ longer go back in the ACK, so they go to a per-partner report agreed at onboardi
 // Settings (built, src/partner.ts): values read from the partner's Organization.
 const settings: PartnerSettings = {
   patientIdSystem: 'https://example.org/fhir/sid/democlinic/mrn',
-  utcOffset: '-06:00', // plus three more systems, and (proposed) ehrProduct: 'OTHEREHR'
+  utcOffset: '-06:00',
+  // ...and three more identifier systems
+  ehrProduct: 'OTHEREHR', // proposed, optional: names the product whose overrides apply
 };
 
 // Overrides (proposed, not built): one shared rule per field; an EHR product replaces single rules.
@@ -50,8 +52,9 @@ const overrides: Record<string, Partial<FieldRules>> = {
   OTHEREHR: { gender: (pid8) => (pid8 === 'FEMALE' ? 'female' : toGender(pid8)) },
 };
 
-// Per message: settings go in as values; the product's rules are spread over the shared ones.
-const rules = { ...shared, ...overrides[settings.ehrProduct] };
+// Per message: settings go in as values. If the partner names a product, that product's
+// rules are spread over the shared ones; if it names none, the shared rules apply unchanged.
+const rules = { ...shared, ...(settings.ehrProduct ? overrides[settings.ehrProduct] : {}) };
 const mapped = mapAdt(adt, settings, rules);
 ```
 
@@ -61,7 +64,8 @@ products, the messages differ in structure as well, so I would ask which product
 1. Get each product's interface spec and sample messages before building, and compare them
    field by field with the shared mapping.
 2. Turn each difference in values into a setting, and each difference in structure into an
-   override for that product, shared by every partner on it.
+   override for that product, shared by every partner on it. A partner opts in by naming its
+   product in an optional setting; one that names none gets the shared mapping.
 3. Add the product's message samples to CI so that a later change to the shared mapping, or
    to another product's override, cannot break it unnoticed.
 
