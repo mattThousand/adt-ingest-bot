@@ -145,6 +145,9 @@ through parse and map. They make onboarding repeatable by either engineer.
   - Messages have to be ordered, so that an older one never overwrites a newer one. The Bot
     orders them by MSH-7 (the date and time the sender created the message), which trusts
     the sender's clock.
+  - We give up what a list does well: catching every replay by ID (two messages with the same
+    MSH-7 can still overwrite each other), and answering "did you get message X?". Once the
+    queue exists, a status on each stored message would add both.
 
 ## 6. Disagreement: store raw and map later, or map on ingest
 
