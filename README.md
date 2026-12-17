@@ -120,10 +120,5 @@ and no server error text, since an OperationOutcome can quote a resource.
    message per patient at a time removes that; `If-Match` on the update is the in-Bot
    alternative.
 2. Store the raw message on arrival and link resources to it with Provenance.
-3. Check MSH-3 and MSH-4 against the authenticated client.
-4. Merge on update, so fields written by other systems survive.
-5. Location, Practitioner and payer Organization resources.
-6. A03, A04, A11 and A40. Return 201 (unsupported event code) for an unhandled ADT event,
-   which returns 200 today.
-7. IANA time zones in place of fixed offsets.
-8. Run against a real Medplum project, for validation and for concurrent first writes.
+3. Merge on update, so fields written by other systems survive.
+4. Run against a real Medplum project, for validation and for concurrent first writes.
