@@ -71,8 +71,10 @@ What follows from it:
   those and is acknowledged; it still creates the Coverage if the A08 had no IN1.
 - **Partial writes.** A message that fails validation writes nothing. A failure between two
   writes can leave a Patient without its Encounter: I did not use a transaction bundle,
-  because hosted Medplum is documented as applying them without rollback. Resending the
-  message completes the write, and there is a test for that.
+  because hosted Medplum is
+  [documented](https://www.medplum.com/docs/fhir-datastore/fhir-batch-requests#batches-vs-transactions)
+  as applying them without rollback. Resending the message completes the write, and there is
+  a test for that.
 - **More than one match.** If an identifier ever matched two resources, the conditional
   update is refused (`multiple-matches`) and the run fails. It is not resolved by picking one.
   The lookup itself returns one of the two, so a message that is a `duplicate` or `stale`

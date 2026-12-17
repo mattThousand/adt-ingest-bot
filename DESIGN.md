@@ -14,7 +14,8 @@ depends on each partner's interface engine. Some never resend. Others resend for
 failing message stalls an ordered feed.
 
 I considered staying inside Medplum: a Subscription that runs the mapping Bot whenever a raw
-message is stored, with retries. As far as I can tell from the docs it gives no per-patient
+message is stored, with retries. As far as I can tell from
+[the docs](https://www.medplum.com/docs/subscriptions/subscription-extensions) it gives no per-patient
 ordering and no dead-letter store, so I chose a queue:
 
 - **Retries and dead-lettering** live in the queue; the Bot's writes are repeatable, so
@@ -100,7 +101,7 @@ Five milestones, in order. Each has a check that says it is done.
 | # | Milestone | When | Me | Second engineer | Done when |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Onboarding requests sent to partners 1 and 2 | Day 1 | Send partners 1 and 2 the request list (EHR product, interface spec, sample messages, identifier schemes, connection details, a contact) | | Both partners have confirmed a contact and a date for samples |
-| 2 | Ingest pipeline built and proven with a simulated sender | Weeks 1-3 | Receiver, queue, dead-letter queue and alerts. An invented second product, to prove overrides | Sender simulator (no retries, endless retries, duplicates, out of order). Onboarding scripts and tests | The simulator's four behaviours pass end to end against a real Medplum project |
+| 2 | Ingest pipeline built and proven with a simulated sender | Weeks 1-3 | Receiver, queue, dead-letter queue and alerts | Sender simulator (no retries, endless retries, duplicates, out of order). Onboarding scripts and tests | The simulator's four behaviours pass end to end against a real Medplum project |
 | 3 | Partner 1 sending live ADT messages | About week 8 | Lead | Review, and learn the path | (a) The partner's real past messages pass parse and map, saving nothing, with no unexplained failure. (b) Their test system sends to ours end to end. (c) The production feed is on, and a week passes with no unexplained failure |
 | 4 | Partner 2 sending live ADT messages, onboarded by the second engineer | About week 10 | Review | Lead, end to end, using the onboarding scripts from milestone 2 | The same three checks as milestone 3, with no step that needed me |
 | 5 | Partners 3 to 6 sending live ADT messages | Weeks 6-23 | Lead partners 3 and 5 | Lead partners 4 and 6 | Each passes the same three checks. Starts are three weeks apart; weeks 24-26 are slack |
@@ -118,8 +119,9 @@ starts before they finish, because the waiting is on partners and not on us.
 
 ## 5. Decision record: repeatable writes, not a processed-message list
 
-- **Context.** Some senders resend when they see no ACK. A run can fail between writes, and per the
-  docs hosted Medplum applies transaction bundles without rollback.
+- **Context.** Some senders resend when they see no ACK. A run can fail between writes, and per
+  [the docs](https://www.medplum.com/docs/fhir-datastore/fhir-batch-requests#batches-vs-transactions)
+  hosted Medplum applies transaction bundles without rollback.
 - **Options.** (a) Record processed message IDs and ignore repeats. (b) Write each resource by
   conditional update on a stable identifier, and skip a message it has already seen. (c) Both.
 - **Decision.** (b) alone.
