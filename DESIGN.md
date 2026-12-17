@@ -121,19 +121,26 @@ through parse and map. They make onboarding repeatable by either engineer.
    real past messages through parse and map only, where PHI is permitted, and count failures.
 3. **Partner retry behavior is unknown.** Asked at kickoff, then tested with a failing message.
 
-## 5. Decision record: repeatable writes, not a processed-message list
+## 5. Decision record: no processed message list; a retry writes only the records that weren't written on the first pass
 
 - **Context.** Some senders resend when they see no ACK. A run can fail between writes, and per
   [the docs](https://www.medplum.com/docs/fhir-datastore/fhir-batch-requests#batches-vs-transactions)
-  hosted Medplum applies transaction bundles without rollback.
+  hosted Medplum applies transaction bundles without rollback (so even inside a transaction,
+  a failure could leave the Patient saved without its Encounter. That message is then
+  neither processed nor unprocessed: when it arrives again, it has to add the Encounter
+  without creating a second Patient).
 - **Options.** (a) Record processed message IDs and ignore repeats. (b) Write each resource by
   conditional update on a stable identifier, and skip a message it has already seen. (c) Both.
 - **Decision.** (b) alone.
 - **Why.** After a half-finished run, a retry completes the work; a message list cannot answer
   "was it processed?" with yes or no. Nothing extra to store.
-- **Consequences.** PV1-19 and the policy number become required. Identity is only as good as
-  the partner's identifiers. Ordering needs its own rule: an older message never overwrites a
-  newer one, by MSH-7, which trusts the sender's clock.
+- **Consequences.**
+  - PV1-19 and the policy number become required (they are the identifiers the Encounter and
+    Coverage are matched on, so a message without one is rejected; HL7 leaves both optional).
+  - Identity is only as good as the partner's identifiers.
+  - Messages have to be ordered, so that an older one never overwrites a newer one. The Bot
+    orders them by MSH-7 (the date and time the sender created the message), which trusts
+    the sender's clock.
 
 ## 6. Disagreement: store raw and map later, or map on ingest
 
