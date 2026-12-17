@@ -294,7 +294,7 @@ function mapCoverage(msg: AdtMessage, settings: PartnerSettings): Coverage | und
 }
 
 /**
- * Map a validated message to FHIR R4, following the HL7 v2-to-FHIR
+ * Map a validated message to FHIR R4, based on the HL7 v2-to-FHIR
  * implementation guide. Pure: no server access.
  *
  * @param msg - The validated message.

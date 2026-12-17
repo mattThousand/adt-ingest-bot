@@ -29,7 +29,7 @@ partner lookup is one read. Every rejection therefore happens before the first w
 | --- | --- | --- |
 | Parse | `src/parse.ts` | `Hl7Message.parse` after normalizing line breaks to `\r`. Checks MSH-9, then required fields. |
 | Partner lookup | `src/partner.ts` | Finds the sender's `Organization` by an identifier built from MSH-3 and MSH-4. Identifier systems and UTC offset are read from an extension and validated. |
-| Map | `src/map.ts` | Follows the HL7 v2-to-FHIR implementation guide, except as listed under Assumptions. |
+| Map | `src/map.ts` | Field by field, as in the table below. Based on the HL7 v2-to-FHIR implementation guide. |
 | Write | `src/write.ts` | The three lookups, then the Patient, then the Encounter and Coverage together. Each by conditional update on its own identifier. |
 
 ### Mapping
@@ -105,15 +105,12 @@ and no server error text, since an OperationOutcome can quote a resource.
   daylight saving.
 - MSH-7 orders messages. Equal timestamps are treated as in order.
 - A01 and A08 carry the full patient and visit, so replace is correct for the mapped fields.
-- Deviations from the v2-to-FHIR guide:
-  - `Coverage.identifier` comes from IN1-36 (policy number), not IN1-2 (plan id), which many
-    members share. The guide's
-    [IN1 to Coverage map](https://build.fhir.org/ig/HL7/v2-to-fhir/ConceptMap-segment-in1-to-coverage.html)
-    maps IN1-2 to the identifier and leaves IN1-36 unmapped.
-  - Location and attending clinician are a display and a logical reference, not Location and
-    Practitioner resources.
-  - Identifier systems come from partner settings, not CX.4, which in the samples is a bare
-    name and not a URI.
+- `Coverage.identifier` is IN1-36, the policy number. IN1-2, the plan id, is shared by
+  everyone on the plan, so it goes to `Coverage.class`.
+- Location and attending clinician are a display and a logical reference, not Location and
+  Practitioner resources.
+- Identifier systems come from partner settings, not CX.4, which in the samples is a bare
+  name and not a URI.
 - MockClient does not validate resources against profiles.
 
 ## What I would do next
